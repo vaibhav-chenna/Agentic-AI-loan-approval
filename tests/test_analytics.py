@@ -45,6 +45,22 @@ def test_train_and_evaluate_returns_holdout_results():
     assert result.confusion.values.sum() == 30
 
 
+def test_train_and_evaluate_always_excludes_sensitive_features():
+    data = make_demo_data(rows=120)
+    data["gender"] = ["F", "M"] * 60
+    result = train_and_evaluate(data, "synthetic_status")
+
+    assert "gender" not in result.feature_importance["feature"].tolist()
+
+
+def test_train_and_evaluate_rejects_sensitive_target():
+    data = make_demo_data(rows=120)
+    data["gender"] = ["F", "M"] * 60
+
+    with pytest.raises(ValueError, match="cannot be used as the target"):
+        train_and_evaluate(data, "gender")
+
+
 def test_train_and_evaluate_rejects_too_small_dataset():
     with pytest.raises(ValueError, match="At least 20 rows"):
         train_and_evaluate(make_demo_data(rows=12), "synthetic_status")

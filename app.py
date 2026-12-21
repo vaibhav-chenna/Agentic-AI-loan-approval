@@ -132,24 +132,28 @@ dataset_digest = hashlib.sha256(data.to_csv(index=False).encode("utf-8")).hexdig
 
 with st.sidebar:
     st.header("Analysis setup")
+    target_options = [column for column in data.columns if not excluded_by_default(column)]
+    if not target_options:
+        st.error("No supported target columns remain after excluding sensitive fields and identifiers.")
+        st.stop()
     default_target_index = (
-        data.columns.get_loc("synthetic_status")
+        target_options.index("synthetic_status")
         if "synthetic_status" in data.columns
-        else len(data.columns) - 1
+        else len(target_options) - 1
     )
     target_column = st.selectbox(
         "Target / label column",
-        options=list(data.columns),
+        options=target_options,
         index=default_target_index,
         help="Choose the existing outcome label to evaluate. The app does not decide real loan outcomes.",
     )
-    default_exclusions = [
-        column for column in data.columns if column != target_column and excluded_by_default(column)
-    ]
     excluded_features = st.multiselect(
         "Exclude columns from model features",
-        options=[column for column in data.columns if column != target_column],
-        default=default_exclusions,
+        options=[
+            column
+            for column in data.columns
+            if column != target_column and not excluded_by_default(column)
+        ],
     )
     run_analysis = st.button("Train and analyze", type="primary", use_container_width=True)
 
@@ -162,8 +166,8 @@ hidden_columns = [
 ]
 preview_columns = [column for column in data.columns if column not in set(hidden_columns)]
 st.caption(
-    "Potential identifiers and sensitive attributes are hidden from the preview and excluded "
-    "from model features by default. Review your dataset permissions before upload."
+    "Potential identifiers and sensitive attributes are hidden from the preview and always "
+    "excluded from model features. Review your dataset permissions before upload."
 )
 st.dataframe(data.loc[:, preview_columns].head(8), use_container_width=True)
 
@@ -294,7 +298,6 @@ with explain_tab:
     ]
     context = {
         "features": data.loc[row_index, context_columns].to_dict(),
-        "target_label_for_evaluation": str(row_result["actual_label"]),
         "illustrative_model_class": str(row_result["mlp_class_prediction"]),
         "illustrative_confidence": round(float(row_result["mlp_prediction_confidence"]), 3),
         "rule_review_band": str(row_result["rule_review_band"]),

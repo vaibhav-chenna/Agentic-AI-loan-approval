@@ -141,8 +141,11 @@ def train_and_evaluate(
 ) -> AnalysisResult:
     if target_column not in data.columns:
         raise ValueError("Choose a target column that exists in the uploaded dataset.")
+    if excluded_by_default(target_column):
+        raise ValueError("Sensitive attributes and identifiers cannot be used as the target column.")
 
     excluded = set(excluded_features or []) | {target_column}
+    excluded.update(column for column in data.columns if excluded_by_default(column))
     feature_columns = [column for column in data.columns if column not in excluded]
     if not feature_columns:
         raise ValueError("Keep at least one feature column in addition to the target.")

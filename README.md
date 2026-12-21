@@ -13,7 +13,7 @@ An educational Streamlit dashboard for exploring tabular data, comparing transpa
 - Compare results with explicit demo thresholds that only identify records for further human review.
 - Visualize the analysis flow using NetworkX and Matplotlib.
 - Optionally ask a CrewAI explanation agent to describe one illustrative result through Gemini or Ollama.
-- Exclude common identifiers and sensitive attributes from the preview and model features by default.
+- Always exclude common identifiers and sensitive attributes from the preview and model features.
 
 ## Run locally
 
