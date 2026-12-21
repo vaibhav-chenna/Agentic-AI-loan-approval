@@ -97,7 +97,7 @@ def render_network() -> None:
     )
     axis.set_axis_off()
     figure.tight_layout()
-    st.pyplot(figure, use_container_width=True)
+    st.pyplot(figure, width="stretch")
     plt.close(figure)
 
 
@@ -155,7 +155,7 @@ with st.sidebar:
             if column != target_column and not excluded_by_default(column)
         ],
     )
-    run_analysis = st.button("Train and analyze", type="primary", use_container_width=True)
+    run_analysis = st.button("Train and analyze", type="primary", width="stretch")
 
 st.subheader(f"Dataset: {dataset_name}")
 st.write(f"{len(data):,} rows · {len(data.columns):,} columns")
@@ -169,7 +169,7 @@ st.caption(
     "Potential identifiers and sensitive attributes are hidden from the preview and always "
     "excluded from model features. Review your dataset permissions before upload."
 )
-st.dataframe(data.loc[:, preview_columns].head(8), use_container_width=True)
+st.dataframe(data.loc[:, preview_columns].head(8), width="stretch")
 
 if run_analysis:
     with st.spinner("Training the MLP and evaluating a held-out sample..."):
@@ -212,7 +212,7 @@ with performance_tab:
     with left:
         st.markdown("#### Holdout classification report")
         report = pd.DataFrame(result.metrics["report"]).transpose()
-        st.dataframe(report.round(3), use_container_width=True)
+        st.dataframe(report.round(3), width="stretch")
     with right:
         st.markdown("#### Holdout confusion matrix")
         figure = go.Figure(
@@ -230,7 +230,7 @@ with performance_tab:
             yaxis_title="Actual label",
             margin=dict(l=20, r=20, t=15, b=20),
         )
-        st.plotly_chart(figure, use_container_width=True)
+        st.plotly_chart(figure, width="stretch")
 
     st.markdown("#### Feature permutation importance")
     importance = result.feature_importance
@@ -242,7 +242,7 @@ with performance_tab:
         orientation="h",
         labels={"importance": "Change in holdout accuracy", "feature": "Input feature"},
     )
-    st.plotly_chart(importance_figure, use_container_width=True)
+    st.plotly_chart(importance_figure, width="stretch")
     st.caption("Permutation importance is descriptive, not causal or a fairness assessment.")
 
     st.markdown("#### Decision workflow")
@@ -254,21 +254,21 @@ with data_tab:
     label_counts = data[target_column].fillna("Missing").astype(str).value_counts().rename_axis("label").reset_index(name="rows")
     st.plotly_chart(
         px.bar(label_counts, x="label", y="rows", color="label"),
-        use_container_width=True,
+        width="stretch",
     )
     numeric_data = data.select_dtypes(include="number")
     if numeric_data.shape[1] >= 2:
         st.markdown("#### Numeric feature relationships")
         st.plotly_chart(
             px.scatter_matrix(numeric_data, dimensions=list(numeric_data.columns[:5])),
-            use_container_width=True,
+            width="stretch",
         )
     st.markdown("#### Illustrative row-level outputs")
     visible_predictions = predictions.drop(
         columns=[column for column in hidden_columns if column in predictions.columns],
         errors="ignore",
     )
-    st.dataframe(visible_predictions.head(100), use_container_width=True)
+    st.dataframe(visible_predictions.head(100), width="stretch")
     csv_bytes = visible_predictions.to_csv(index=False).encode("utf-8")
     st.download_button(
         "Download illustrative analysis CSV",
